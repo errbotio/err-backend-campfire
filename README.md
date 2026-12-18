@@ -1,45 +1,94 @@
+err-backend-campfire
+====================
 
-This is a backend for campfire (https://campfirenow.com/) for err (http://errbot.net) 2.3.0-rc3 or newer.
+*This is a [Campfire](https://campfirenow.com/) backend plugin for [Errbot](https://errbot.io/).*
 
-Note: as of writing, this backend is only compatible with Python 2.7
+Requires Python 3.12 or newer and Errbot 6.1+.
 
-## Installation
 
-```
-git checkout https://github.com/gbin/err-backend-campfire.git
-pip install pyfire
-```
+Installation
+------------
 
-and add:
+### Using `pip` (entry point package)
 
-```
-BACKEND = 'Campfire'
-BOT_EXTRA_BACKEND_DIR = '/path_to/err-backend-campfire'
+```bash
+pip install git+https://github.com/errbotio/err-backend-campfire.git
 ```
 
-to your config.py
+Errbot will automatically discover the backend via the `errbot.backend_plugins` entry point.
 
-## Authentication
+### Using `BOT_EXTRA_BACKEND_DIR` (local checkout)
 
-You need to set your BOT_IDENTITY in your config.py as this:
-
+```bash
+git clone https://github.com/errbotio/err-backend-campfire.git
+pip install -r err-backend-campfire/requirements.txt
 ```
+
+Then point Errbot to the backend package directory in your `config.py`:
+
+```python
+BACKEND = "Campfire"
+BOT_EXTRA_BACKEND_DIR = "/path/to/err-backend-campfire/src/err_backend_campfire"
+```
+
+
+Configuration & Usage
+---------------------
+
+Set `BACKEND`, `BOT_IDENTITY`, `CHATROOM_PRESENCE`, and `BOT_ADMINS` in your Errbot `config.py`:
+
+```python
+BACKEND = "Campfire"
+
 BOT_IDENTITY = {
-  'subdomain': 'yatta',
-  'username' : 'errbot',
-  'password' : 'changeme',
+    "subdomain": "yatta",
+    "username": "errbot@example.com",
+    "password": "changeme",
+    # Optional: authenticate directly with a Campfire API token instead of username/password
+    # "token": "your-api-auth-token",
+    # Optional: set to False to disable HTTPS (defaults to True)
+    # "ssl": True,
 }
+
+CHATROOM_PRESENCE = ("General",)
+
+# BOT_ADMINS uses the full Campfire user name
+BOT_ADMINS = ("Guillaume Binet",)
 ```
 
-Also the BOT_ADMINS setting needs to be the full name of the user like:
-BOT_ADMINS = ('Guillaume Binet',)
+Campfire is room-based and does not support direct messages; replies are sent to the active room.
+`CHATROOM_RELAY` is unsupported by this backend and should be left empty.
 
-CHATROOM_RELAY is unsupported by this backend, you should leave it empty.
 
-## Contributing
+Testing & Development
+---------------------
 
-1. Fork it!
-2. Create your feature branch: `git checkout -b my-new-feature`
-3. Commit your changes: `git commit -am 'Add some feature'`
-4. Push to the branch: `git push origin my-new-feature`
-5. Submit a pull request :D
+Requires Python 3.12 or newer.
+
+1. Create a virtual environment and install the backend with development dependencies:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install ".[dev]"
+   ```
+
+2. Run the test suite:
+
+   ```bash
+   pytest -v
+   ```
+
+3. Run linting, import sorting, and formatting checks (or install the git pre-commit hook):
+
+   ```bash
+   ruff check .
+   ruff format --check .
+   ```
+
+   To run checks automatically before every commit:
+
+   ```bash
+   pre-commit install
+   pre-commit run --all-files
+   ```
